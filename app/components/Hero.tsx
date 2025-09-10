@@ -1,6 +1,11 @@
 import { Link } from 'react-router';
 
-const Hero = ({
+type HeroProps = {
+  name?: string;
+  text?: string;
+};
+
+const Hero: React.FC<HeroProps> = ({
   name = '[name]',
   text = 'I build a friendly web experiences to help others become confident, modern developers.',
 }) => {
