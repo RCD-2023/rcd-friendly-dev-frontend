@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Route } from './+types';
-import type { PostMeta } from '~/types';
+import type { Post, StrapiResponse, StrapiPost } from '~/types';
 import Pagination from '~/components/Pagination';
 import PostCard from '~/components/PostCard';
 import PostFilter from '~/components/PostFilter';
@@ -8,17 +8,26 @@ import PostFilter from '~/components/PostFilter';
 //
 export async function loader({
   request,
-}: Route.LoaderArgs): Promise<{ posts: PostMeta[] }> {
-  const url = new URL('/posts-meta.json', request.url);
-  const res = await fetch(url.href);
+}: Route.LoaderArgs): Promise<{ posts: Post[] }> {
+  const res = await fetch(
+    `${import.meta.env.VITE_API_URL}/posts?populate=image&sort=date:desc`
+  );
 
   if (!res.ok) throw new Error('Failed to fetch posts');
-
-  const data = await res.json();
-  data.sort((a: PostMeta, b: PostMeta) => {
-    return new Date(b.date).getTime() - new Date(a.date).getTime();
-  });
-  return { posts: data };
+  //
+  const json: StrapiResponse<StrapiPost> = await res.json();
+  const posts = json.data.map((item) => ({
+    id: item.id,
+    title: item.title,
+    excerpt: item.excerpt,
+    slug: item.slug,
+    date: item.date,
+    body: item.body,
+    image: item.image?.url
+      ? `${import.meta.env.VITE_STRAPI_URL}${item.image.url}`
+      : '/images/no-image.png',
+  }));
+  return { posts: posts };
 }
 
 //
