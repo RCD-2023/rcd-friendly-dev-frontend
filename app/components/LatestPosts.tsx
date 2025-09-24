@@ -1,13 +1,13 @@
 import { Link } from 'react-router';
-import type { PostMeta } from '~/types';
+import type { Post } from '~/types';
 
 type LatestPostsProps = {
-  posts: PostMeta[];
+  posts: Post[];
   limit?: number;
 };
 
 const LatestPosts = ({ posts, limit = 3 }: LatestPostsProps) => {
-  const sortedPosts = [...posts].sort((a: PostMeta, b: PostMeta) => {
+  const sortedPosts = [...posts].sort((a: Post, b: Post) => {
     return new Date(b.date).getTime() - new Date(a.date).getTime();
   });
   const latestPosts = sortedPosts.slice(0, limit);
@@ -17,7 +17,7 @@ const LatestPosts = ({ posts, limit = 3 }: LatestPostsProps) => {
     <section className='max-w-6xl mx-auto px-6 py-12'>
       <h2 className='text-2xl font-bold mb-6 text-white'>🆕Latest Posts</h2>
       <div className='grid gap-6 sm:grid-cols-2 lg:grid-cols-3'>
-        {latestPosts.map((post: PostMeta) => (
+        {latestPosts.map((post: Post) => (
           <Link
             key={post.slug}
             to={`/blog/${post.slug}`}
